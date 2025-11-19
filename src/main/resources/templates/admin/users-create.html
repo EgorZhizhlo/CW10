@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin_base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">Создать пользователя</h1>
+
+        <a href="/admin/users" class="btn btn-secondary">
+            ← Назад к списку
+        </a>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div th:if="${created}" class="alert alert-success text-center">
+        Пользователь успешно создан!
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div th:if="${error}" class="alert alert-danger text-center">
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <div class="card shadow-sm p-4">
+
+        <form th:action="@{/admin/users/create}"
+              th:object="${user}"
+              method="post">
+
+            <div class="row g-3">
+
+                <!-- FIRST NAME -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Имя</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{firstName}"
+                           placeholder="Введите имя"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('firstName')}"
+                         th:errors="*{firstName}"></div>
+                </div>
+
+                <!-- LAST NAME -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Фамилия</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{lastName}"
+                           placeholder="Введите фамилию"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('lastName')}"
+                         th:errors="*{lastName}"></div>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email"
+                           class="form-control"
+                           th:field="*{email}"
+                           placeholder="example@mail.com"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('email')}"
+                         th:errors="*{email}"></div>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Пароль</label>
+                    <input type="password"
+                           class="form-control"
+                           th:field="*{password}"
+                           placeholder="Введите пароль"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('password')}"
+                         th:errors="*{password}"></div>
+                </div>
+
+                <!-- ROLE -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Роль</label>
+                    <select class="form-select" name="roleName" required>
+                        <option value="ROLE_USER">USER</option>
+                        <option value="ROLE_MANAGER">MANAGER</option>
+                        <option value="ROLE_ADMIN">ADMIN</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary mt-4 px-4">
+                Создать пользователя
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</html>

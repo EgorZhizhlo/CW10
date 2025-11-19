@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::content})}">
+
+<body>
+
+<div th:fragment="content">
+
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+
+        <div class="card shadow-lg p-4" style="width: 520px; border-radius: 1rem;">
+
+            <h2 class="text-center mb-4 fw-bold">Регистрация в FestHub</h2>
+
+            <!-- Общая ошибка (например, такой email уже существует) -->
+            <div class="alert alert-danger text-center py-2"
+                 th:if="${error}">
+                <span th:text="${error}">Ошибка</span>
+            </div>
+
+            <form th:action="@{/auth/register}"
+                  th:object="${user}" method="post">
+
+                <!-- First Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Имя</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{firstName}"
+                           placeholder="Введите ваше имя"
+                           required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('firstName')}"
+                         th:errors="*{firstName}"></div>
+                </div>
+
+                <!-- Last Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Фамилия</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{lastName}"
+                           placeholder="Введите фамилию"
+                           required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('lastName')}"
+                         th:errors="*{lastName}"></div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email"
+                           class="form-control"
+                           th:field="*{email}"
+                           placeholder="example@mail.com"
+                           required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}"
+                         th:errors="*{email}"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Пароль</label>
+                    <input type="password"
+                           class="form-control"
+                           th:field="*{password}"
+                           placeholder="Введите пароль"
+                           minlength="6"
+                           required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}"
+                         th:errors="*{password}"></div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Повторите пароль</label>
+                    <input type="password"
+                           class="form-control"
+                           th:field="*{confirmPassword}"
+                           placeholder="Повторите пароль"
+                           required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}"
+                         th:errors="*{confirmPassword}"></div>
+                </div>
+
+                <button class="btn btn-primary w-100 mt-2 py-2">
+                    Создать аккаунт
+                </button>
+
+            </form>
+
+            <div class="text-center mt-3">
+                <span class="text-muted">Уже есть аккаунт?</span>
+                <a href="/auth/login" class="fw-semibold">Войти</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

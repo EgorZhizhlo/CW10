@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <!-- HEADER -->
+    <div class="mt-4 p-5 text-white rounded-3 shadow-lg"
+         style="background: linear-gradient(135deg, #2b3037, #1f2429);">
+
+        <h1 class="display-5 fw-bold" th:text="${festival.name}">
+            Название фестиваля
+        </h1>
+
+        <p class="lead mt-3"
+           th:text="${festival.location.city + ', ' + festival.location.country}">
+            Город, страна
+        </p>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="row mt-4">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+
+            <!-- Description -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h3 class="mb-3">Описание</h3>
+
+                    <p class="fs-5" th:text="${festival.description}">
+                        Описание фестиваля…
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Managers -->
+            <div class="card shadow-sm mb-4"
+                 th:if="${!#lists.isEmpty(festival.managers)}">
+                <div class="card-body">
+
+                    <h4 class="mb-3">Организаторы</h4>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"
+                            th:each="m : ${festival.managers}">
+                            <strong th:text="${m.firstName + ' ' + m.lastName}">Имя</strong>
+                            <span class="text-muted" th:text="${m.email}">email</span>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-4">
+
+            <!-- Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h4>Информация о фестивале</h4>
+
+                    <ul class="list-group mt-3">
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Дата начала:</span>
+                            <b th:text="${#temporals.format(festival.startDate, 'dd MMM yyyy')}"></b>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Дата окончания:</span>
+                            <b th:text="${#temporals.format(festival.endDate, 'dd MMM yyyy')}"></b>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Категория:</span>
+                            <b th:text="${festival.category.name}"></b>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Локация:</span>
+                            <b th:text="${festival.location.name}"></b>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Макс. участников:</span>
+                            <b th:text="${festival.maxParticipants}"></b>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h4>Статус</h4>
+
+                    <p class="mt-2">
+                        <span class="badge bg-success"
+                              th:if="${festival.status.name() == 'OPEN'}">
+                            Идёт набор участников
+                        </span>
+
+                        <span class="badge bg-secondary"
+                              th:if="${festival.status.name() == 'CLOSED'}">
+                            Регистрация закрыта
+                        </span>
+
+                        <span class="badge bg-dark"
+                              th:if="${festival.status.name() == 'FINISHED'}">
+                            Фестиваль завершён
+                        </span>
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Participants -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h4 class="mb-3">Участники</h4>
+
+                    <p>
+                        <b th:text="${participantsCount}">0</b>
+                        из
+                        <b th:text="${festival.maxParticipants}">0</b>
+                        мест занято
+                    </p>
+
+                    <div class="progress">
+                        <div class="progress-bar bg-primary"
+                             th:style="'width:' + (participantsCount * 100 / festival.maxParticipants) + '%;'">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Registration buttons -->
+            <div sec:authorize="isAuthenticated()">
+
+                <!-- Already registered -->
+                <form th:if="${isRegistered}"
+                      th:action="@{'/user/festivals/' + ${festival.id} + '/cancel'}"
+                      method="post"
+                      class="d-grid">
+                    <button class="btn btn-outline-danger btn-lg">
+                        Отменить участие
+                    </button>
+                </form>
+
+                <!-- Register -->
+                <form th:if="${!isRegistered and festival.status.name() == 'OPEN'}"
+                      th:action="@{'/user/festivals/' + ${festival.id} + '/register'}"
+                      method="post"
+                      class="d-grid">
+                    <button class="btn btn-primary btn-lg">
+                        Записаться на фестиваль
+                    </button>
+                </form>
+
+                <!-- Closed -->
+                <button class="btn btn-secondary btn-lg w-100"
+                        th:if="${festival.status.name() == 'CLOSED'}"
+                        disabled>
+                    Регистрация закрыта
+                </button>
+
+            </div>
+
+            <!-- Guest -->
+            <div sec:authorize="isAnonymous()">
+                <a href="/auth/login" class="btn btn-primary btn-lg w-100 mt-3">
+                    Войдите, чтобы участвовать
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</html>

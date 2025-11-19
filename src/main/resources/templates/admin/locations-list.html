@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin_base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">Локации фестивалей</h1>
+
+        <a href="/admin/locations/create" class="btn btn-primary">
+            + Создать локацию
+        </a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm p-3">
+
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th style="width: 60px;">#</th>
+                <th>Название площадки</th>
+                <th>Город</th>
+                <th>Страна</th>
+                <th style="width: 180px;" class="text-center">Действия</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="loc, iter : ${locations}">
+
+                <td th:text="${iter.count}">1</td>
+
+                <td th:text="${loc.name}">Главная площадь</td>
+
+                <td th:text="${loc.city}">Москва</td>
+
+                <td th:text="${loc.country}">Россия</td>
+
+                <td class="text-center">
+
+                    <a th:href="@{'/admin/festivals/edit/' + ${loc.id}}"
+                       class="btn btn-sm btn-outline-primary me-1">
+                        Редактировать
+                    </a>
+
+                    <form th:action="@{'/admin/festivals/delete/' + ${loc.id}}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Удалить локацию? Это может повлиять на фестивали.');">
+
+                        <button class="btn btn-sm btn-danger">
+                            Удалить
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            <!-- EMPTY STATE -->
+            <tr th:if="${#lists.isEmpty(locations)}">
+                <td colspan="5" class="text-center text-muted py-4">
+                    Локации отсутствуют.
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</html>

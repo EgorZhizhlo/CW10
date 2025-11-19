@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin_base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1 class="h3 fw-bold">
+            <span th:if="${category.id != null}">Редактирование категории</span>
+            <span th:if="${category.id == null}">Создание категории</span>
+        </h1>
+
+        <a href="/admin/categories" class="btn btn-secondary">
+            ← Назад к списку
+        </a>
+
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="alert alert-success text-center" th:if="${updated}">
+        Изменения сохранены!
+    </div>
+
+    <!-- ERROR -->
+    <div class="alert alert-danger text-center" th:if="${error}">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- CARD -->
+    <div class="card shadow-sm p-4">
+
+        <form th:action="@{${category.id != null} ? '/admin/categories/edit/' + ${category.id} : '/admin/categories/create'}"
+              th:object="${category}"
+              method="post">
+
+            <!-- NAME -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Название категории</label>
+                <input type="text"
+                       class="form-control"
+                       th:field="*{name}"
+                       placeholder="Например: Рок, Электронная музыка, Джаз…"
+                       required>
+                <div class="text-danger small mt-1"
+                     th:if="${#fields.hasErrors('name')}"
+                     th:errors="*{name}"></div>
+            </div>
+
+            <button class="btn btn-primary px-4">
+                Сохранить
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</html>

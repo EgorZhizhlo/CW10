@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin_base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1 class="h3 fw-bold">
+            <span th:if="${news.id != null}">Редактирование новости</span>
+            <span th:if="${news.id == null}">Создание новости</span>
+        </h1>
+
+        <a href="/admin/news" class="btn btn-secondary">
+            ← Назад к списку
+        </a>
+
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="alert alert-success text-center" th:if="${updated}">
+        Изменения сохранены!
+    </div>
+
+    <!-- ERROR -->
+    <div class="alert alert-danger text-center" th:if="${error}">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card shadow-sm p-4">
+
+        <form th:action="@{${news.id != null} ? '/admin/news/edit/' + ${news.id} : '/admin/news/create'}"
+              th:object="${news}"
+              method="post">
+
+            <div class="row g-3">
+
+                <!-- TITLE -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Заголовок</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{title}"
+                           placeholder="Например: Новый фестиваль стартует этим летом!"
+                           required>
+                    <div class="text-danger small"
+                         th:if="${#fields.hasErrors('title')}"
+                         th:errors="*{title}"></div>
+                </div>
+
+                <!-- SUMMARY -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Краткое описание</label>
+                    <textarea
+                            class="form-control"
+                            rows="3"
+                            th:field="*{summary}"
+                            placeholder="Короткий текст, который будет показываться в списках новостей..."
+                            required></textarea>
+                    <div class="text-danger small"
+                         th:if="${#fields.hasErrors('summary')}"
+                         th:errors="*{summary}"></div>
+                </div>
+
+                <!-- FULL TEXT -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Полный текст новости</label>
+                    <textarea
+                            class="form-control"
+                            rows="8"
+                            th:field="*{content}"
+                            placeholder="Подробный текст новости, описание события, детали, цитаты артистов — всё, что хотите рассказать."
+                            required></textarea>
+                    <div class="text-danger small"
+                         th:if="${#fields.hasErrors('content')}"
+                         th:errors="*{content}"></div>
+                </div>
+
+                <!-- IMAGE URL -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">URL изображения</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{imageUrl}"
+                           placeholder="https://example.com/image.jpg">
+                    <small class="text-muted">Изображение будет показано в списке новостей и на странице новости.</small>
+
+                    <div class="mt-2" th:if="${news.imageUrl != null && news.imageUrl != ''}">
+                        <img th:src="${news.imageUrl}"
+                             alt="Image preview"
+                             style="max-height: 200px; border-radius: 6px;">
+                    </div>
+                </div>
+
+                <!-- PUBLISH DATE (read-only) -->
+                <div class="col-md-6" th:if="${news.id != null}">
+                    <label class="form-label fw-semibold">Дата публикации</label>
+                    <input type="text"
+                           class="form-control"
+                           th:value="${#temporals.format(news.publishedAt, 'dd MMM yyyy HH:mm')}"
+                           readonly>
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary mt-4 px-4">
+                Сохранить
+            </button>
+
+        </form>
+
+        <!-- DELETE BLOCK -->
+        <div th:if="${news.id != null}">
+            <hr class="my-4">
+
+            <form th:action="@{'/admin/news/delete/' + ${news.id}}"
+                  method="post"
+                  onsubmit="return confirm('Удалить новость?');">
+
+                <button class="btn btn-danger">
+                    Удалить новость
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+</html>

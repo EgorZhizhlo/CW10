@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::content})}">
+
+<body>
+
+<div th:fragment="content">
+
+    <h1 class="page-title">Редактирование фестиваля</h1>
+
+    <p class="text-muted fs-5 mb-4">
+        Здесь вы можете изменить параметры фестиваля, обновить описание,
+        изменить даты, локацию, статус и другую информацию.
+    </p>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="alert alert-success text-center py-2"
+         th:if="${updated}">
+        Изменения сохранены!
+    </div>
+
+    <div class="card shadow-sm p-4">
+
+        <form th:action="@{/manager/festivals/{id}/edit(id=${festival.id})}"
+              method="post">
+
+            <div class="row g-3">
+
+                <!-- NAME -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Название фестиваля</label>
+                    <input type="text"
+                           class="form-control"
+                           name="name"
+                           th:value="${festival.name}"
+                           required>
+                </div>
+
+                <!-- CATEGORY -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Категория</label>
+                    <select class="form-select" name="categoryId" required>
+
+                        <option th:each="c : ${categories}"
+                                th:value="${c.id}"
+                                th:selected="${festival.category.id == c.id}"
+                                th:text="${c.name}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- LOCATION -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Локация</label>
+                    <select class="form-select" name="locationId" required>
+
+                        <option th:each="l : ${locations}"
+                                th:value="${l.id}"
+                                th:selected="${festival.location.id == l.id}"
+                                th:text="${l.name}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- DATES -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Дата начала</label>
+                    <input type="date"
+                           class="form-control"
+                           name="startDate"
+                           th:value="${festival.startDate}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Дата окончания</label>
+                    <input type="date"
+                           class="form-control"
+                           name="endDate"
+                           th:value="${festival.endDate}">
+                </div>
+
+                <!-- STATUS -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Статус фестиваля</label>
+                    <select class="form-select" name="status">
+
+                        <option value="OPEN"
+                                th:selected="${festival.status.name() == 'OPEN'}">
+                            Открыт (идёт набор участников)
+                        </option>
+
+                        <option value="CLOSED"
+                                th:selected="${festival.status.name() == 'CLOSED'}">
+                            Закрыт (приём участников остановлен)
+                        </option>
+
+                        <option value="FINISHED"
+                                th:selected="${festival.status.name() == 'FINISHED'}">
+                            Завершён
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- MAX PARTICIPANTS -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Макс. участников</label>
+                    <input type="number"
+                           class="form-control"
+                           name="maxParticipants"
+                           min="1"
+                           th:value="${festival.maxParticipants}">
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Описание</label>
+                    <textarea class="form-control"
+                              name="description"
+                              rows="6"
+                              placeholder="Полное описание фестиваля..."
+                              required
+                              th:text="${festival.description}"></textarea>
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary mt-4 px-4">
+                Сохранить изменения
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

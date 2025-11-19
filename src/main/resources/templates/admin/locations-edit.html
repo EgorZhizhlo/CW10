@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin_base :: layout(~{::content})}">
+
+<div th:fragment="content">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1 class="h3 fw-bold">
+            <span th:if="${location.id != null}">Редактирование локации</span>
+            <span th:if="${location.id == null}">Создание локации</span>
+        </h1>
+
+        <a href="/admin/locations" class="btn btn-secondary">
+            ← Назад к списку
+        </a>
+
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="alert alert-success text-center" th:if="${updated}">
+        Изменения сохранены!
+    </div>
+
+    <!-- ERROR -->
+    <div class="alert alert-danger text-center" th:if="${error}">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- CARD -->
+    <div class="card shadow-sm p-4">
+
+        <form th:action="@{${location.id != null} ? '/admin/festivals/edit/' + ${location.id} : '/admin/locations/create'}"
+              th:object="${location}"
+              method="post">
+
+            <div class="row g-3">
+
+                <!-- NAME -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Название площадки</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{name}"
+                           placeholder="Например: Парк Горького, City Arena, Центральная площадь"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('name')}"
+                         th:errors="*{name}"></div>
+                </div>
+
+                <!-- CITY -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Город</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{city}"
+                           placeholder="Москва"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('city')}"
+                         th:errors="*{city}"></div>
+                </div>
+
+                <!-- COUNTRY -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Страна</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{country}"
+                           placeholder="Россия"
+                           required>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('country')}"
+                         th:errors="*{country}"></div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Описание (необязательно)</label>
+                    <textarea class="form-control"
+                              rows="5"
+                              th:field="*{description}"
+                              placeholder="Дополнительная информация о площадке, инфраструктуре, вместимости и т.д."></textarea>
+                    <div class="text-danger small mt-1"
+                         th:if="${#fields.hasErrors('description')}"
+                         th:errors="*{description}"></div>
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary mt-4 px-4">
+                Сохранить
+            </button>
+
+        </form>
+
+        <!-- Delete button for editing mode -->
+        <div th:if="${location.id != null}">
+            <hr class="my-4">
+
+            <form th:action="@{'/admin/locations/delete/' + ${location.id}}"
+                  method="post"
+                  onsubmit="return confirm('Вы уверены, что хотите удалить эту локацию? Это повлияет на связанные фестивали.');">
+
+                <button class="btn btn-danger">
+                    Удалить локацию
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+</html>
