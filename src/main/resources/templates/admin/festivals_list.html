@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Фестивали — Admin — MusiFest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/navbar.css">
+    <link rel="stylesheet" href="/static/admin/css/footer.css">
+    <link rel="stylesheet" href="/static/admin/css/news.css">
+</head>
+<body>
+
+<div th:replace="admin/layout/navbar :: navbar"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Фестивали</h2>
+            <a class="btn btn-primary" href="/admin/festivals/create">Создать фестиваль</a>
+        </div>
+
+        <div class="list-group">
+            <div th:each="f : ${festivalsList}" class="list-group-item d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center" style="gap:16px;">
+                    <div>
+                        <img th:if="${f.publicImageUrl} != null" th:src="${f.publicImageUrl}" alt="thumb" class="admin-news-thumb">
+                    </div>
+                    <div>
+                        <h5 class="mb-1" th:text="${f.title}">Название</h5>
+                        <div class="news-meta small text-muted">Старт: <span th:text="${#temporals.format(f.startDateTime, 'dd.MM.yyyy HH:mm')}">01.01.2025</span></div>
+                        <div class="news-meta small text-muted">Финиш: <span th:text="${#temporals.format(f.endDateTime, 'dd.MM.yyyy HH:mm')}">02.01.2025</span></div>
+                        <div class="news-meta small text-muted">Менеджер: <span th:text="${f.manager != null ? (f.manager.fio != null && f.manager.fio != '' ? f.manager.fio : f.manager.username) : '-'}">-</span></div>
+                    </div>
+                </div>
+                <div class="admin-news-actions">
+                    <a th:href="@{'/admin/festivals/edit/' + ${f.id}}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                    <form th:action="@{'/admin/festivals/delete/' + ${f.id}}" method="post" style="display:inline-block" onsubmit="return confirm('Удалить фестиваль?');">
+                        <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="admin/layout/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

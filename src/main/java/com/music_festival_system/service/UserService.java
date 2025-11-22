@@ -1,21 +1,18 @@
 package com.music_festival_system.service;
 
-import com.music_festival_system.model.dto.UserDto;
-import com.music_festival_system.model.entity.User;
+import com.music_festival_system.model.User;
 
+import java.util.Optional;
 import java.util.List;
 
 public interface UserService {
-
-    User findByUsername(String username);
-
-    User findById(Long id);
-
+    Optional<User> findByUsername(String username);
+    User createUser(User user);
     List<User> findAll();
-
-    User save(User user);
-
-    void delete(Long id);
-
-    UserDto toDto(User user);
+    Optional<User> findById(Long id);
+    User updateUser(Long id, User user);
+    void deleteById(Long id);
+    long countAll();
+    long countByRole(String roleName);
+    Optional<User> getCurrentUser();
 }

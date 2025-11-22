@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Фестиваль — Admin — MusiFest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/navbar.css">
+    <link rel="stylesheet" href="/static/admin/css/footer.css">
+</head>
+<body>
+
+<div th:replace="admin/layout/navbar :: navbar"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-9">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 th:text="${festivalForm.id} != null ? 'Редактировать фестиваль' : 'Создать фестиваль'">Создать</h3>
+
+                        <form id="festivalForm" th:action="${festivalForm.id} != null ? @{/admin/festivals/edit/{id}(id=${festivalForm.id})} : @{/admin/festivals/create}" th:object="${festivalForm}" method="post">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label">Название</label>
+                                        <input type="text" th:field="*{title}" class="form-control" required />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Описание</label>
+                                        <textarea th:field="*{description}" class="form-control" rows="6"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Картинка (URL)</label>
+                                        <input id="imageUrl" type="text" th:field="*{publicImageUrl}" class="form-control" placeholder="https://..." />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Менеджер (ответственный)</label>
+                                        <select th:field="*{manager.id}" class="form-select">
+                                            <option th:if="${managers == null or managers.size() == 0}" value="">— не назначен —</option>
+                                            <option value="">— не назначен —</option>
+                                            <option th:each="m : ${managers}" th:value="${m.id}" th:text="${m.fio != null && m.fio != '' ? m.fio + ' (' + m.username + ')' : m.username}"></option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Дата и время начала</label>
+                                        <input type="datetime-local" name="startDateTime"
+                                            th:value="${festivalForm.startDateTime != null ? #temporals.format(festivalForm.startDateTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                            class="form-control" />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Дата и время окончания</label>
+                                        <input type="datetime-local" name="endDateTime"
+                                            th:value="${festivalForm.endDateTime != null ? #temporals.format(festivalForm.endDateTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                            class="form-control" />
+                                    </div>
+
+                                    <div class="mb-3 text-center">
+                                        <label class="form-label d-block">Превью</label>
+                                        <div id="imgPreview">
+                                            <img th:if="${festivalForm.publicImageUrl} != null" th:src="${festivalForm.publicImageUrl}" alt="preview" class="img-fluid rounded" style="max-height:180px; object-fit:cover; width:100%;">
+                                            <div th:if="${festivalForm.publicImageUrl} == null" class="text-muted small">URL не задан</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" type="submit">Сохранить</button>
+                                <a class="btn btn-outline-secondary" href="/admin/festivals">Отмена</a>
+                            </div>
+                        </form>
+
+                        <script>
+                            (function(){
+                                const input = document.getElementById('imageUrl');
+                                if(!input) return;
+                                input.addEventListener('input', function(){
+                                    const url = input.value.trim();
+                                    const preview = document.getElementById('imgPreview');
+                                    if(!preview) return;
+                                    preview.innerHTML = '';
+                                    if(url.length === 0){
+                                        preview.innerHTML = '<div class="text-muted small">URL не задан</div>';
+                                        return;
+                                    }
+                                    const img = document.createElement('img');
+                                    img.src = url;
+                                    img.alt = 'preview';
+                                    img.className = 'img-fluid rounded';
+                                    img.style.maxHeight = '180px';
+                                    img.style.objectFit = 'cover';
+                                    img.style.width = '100%';
+                                    preview.appendChild(img);
+                                });
+                            })();
+                        </script>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="admin/layout/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

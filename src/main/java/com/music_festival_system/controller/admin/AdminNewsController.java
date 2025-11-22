@@ -1,13 +1,13 @@
 package com.music_festival_system.controller.admin;
 
-import com.music_festival_system.model.entity.News;
-import com.music_festival_system.security.CustomUserDetails;
+import com.music_festival_system.model.News;
 import com.music_festival_system.service.NewsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/news")
@@ -18,52 +18,39 @@ public class AdminNewsController {
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("news", newsService.findAll());
-        return "admin/news-list";
+        List<News> list = newsService.findAll();
+        model.addAttribute("newsList", list);
+        return "admin/news_list";
     }
 
     @GetMapping("/create")
-    public String createPage(Model model) {
-        model.addAttribute("news", new News());
-        return "admin/news-edit";
+    public String createForm(Model model) {
+        model.addAttribute("newsForm", new News());
+        return "admin/news_form";
     }
 
     @PostMapping("/create")
-    public String create(@ModelAttribute News news,
-                         @AuthenticationPrincipal CustomUserDetails user) {
-
-        news.setAuthor(user.getUser());
-        newsService.save(news);
-
-        return "redirect:/admin/news?created=true";
+    public String create(@ModelAttribute("newsForm") News newsForm) {
+        newsService.create(newsForm);
+        return "redirect:/admin/news";
     }
 
     @GetMapping("/edit/{id}")
-    public String editPage(@PathVariable Long id, Model model) {
-        model.addAttribute("news", newsService.findById(id));
-        return "admin/news-edit";
+    public String editForm(@PathVariable Long id, Model model) {
+        News n = newsService.findById(id).orElseThrow(() -> new RuntimeException("News not found"));
+        model.addAttribute("newsForm", n);
+        return "admin/news_form";
     }
 
     @PostMapping("/edit/{id}")
-    public String edit(@PathVariable Long id,
-                       @ModelAttribute News form,
-                       @AuthenticationPrincipal CustomUserDetails user) {
-
-        News news = newsService.findById(id);
-
-        news.setTitle(form.getTitle());
-        news.setContent(form.getContent());
-        news.setPublished(form.isPublished());
-        news.setAuthor(user.getUser());
-
-        newsService.save(news);
-
-        return "redirect:/admin/news?updated=true";
+    public String update(@PathVariable Long id, @ModelAttribute("newsForm") News newsForm) {
+        newsService.update(id, newsForm);
+        return "redirect:/admin/news";
     }
 
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
-        newsService.delete(id);
-        return "redirect:/admin/news?deleted=true";
+        newsService.deleteById(id);
+        return "redirect:/admin/news";
     }
 }

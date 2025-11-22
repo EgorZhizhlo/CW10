@@ -1,0 +1,57 @@
+<nav th:fragment="navbar"
+    class="navbar navbar-expand-lg navbar-light py-3 fixed-top"
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">MusiFest</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="siteNavbar">
+
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+                <li class="nav-item"><a class="nav-link" href="/news">Новости</a></li>
+                <li class="nav-item"><a class="nav-link" href="/festivals">Фестивали</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about">Об авторе</a></li>
+
+                <!-- Ролевые элементы -->
+                <li class="nav-item" sec:authorize="hasRole('USER')">
+                    <a class="nav-link" href="/user/records">Мои записи</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('MANAGER')">
+                    <a class="nav-link" href="/manager/festivals">Мои фестивали</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" href="/admin">Админ панель</a>
+                </li>
+
+                <!-- Вход для анонимных -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" href="/login">Войти</a>
+                </li>
+
+                <!-- Профиль и выход для авторизованных -->
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span sec:authentication="name">Профиль</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                        <li>
+                            <form action="/logout" method="post" class="px-3 py-1">
+                                <button class="btn btn-link">Выйти</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+
+        </div>
+    </div>
+
+</nav>

@@ -1,16 +1,14 @@
 package com.music_festival_system.controller.admin;
 
-import com.music_festival_system.model.entity.Role;
-import com.music_festival_system.model.entity.User;
-import com.music_festival_system.model.enums.RoleName;
-import com.music_festival_system.repository.RoleRepository;
+import com.music_festival_system.model.Role;
+import com.music_festival_system.model.User;
 import com.music_festival_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Set;
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/users")
@@ -18,64 +16,44 @@ import java.util.Set;
 public class AdminUserController {
 
     private final UserService userService;
-    private final RoleRepository roleRepository;
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("users", userService.findAll());
-        return "admin/users-list";
+    public String usersList(Model model) {
+        List<User> users = userService.findAll();
+        model.addAttribute("users", users);
+        return "admin/users";
     }
 
     @GetMapping("/create")
-    public String createPage(Model model) {
-        model.addAttribute("user", new User());
-        model.addAttribute("roles", roleRepository.findAll());
-        return "admin/users-create";
+    public String createForm(Model model) {
+        model.addAttribute("userForm", new User());
+        model.addAttribute("roles", Role.values());
+        return "admin/user_form";
     }
 
     @PostMapping("/create")
-    public String create(@ModelAttribute User user,
-                         @RequestParam Set<Long> roleIds) {
-
-        Set<Role> roles = Set.copyOf(roleRepository.findAllById(roleIds));
-        user.setRoles(roles);
-
-        userService.save(user);
-        return "redirect:/admin/users?created=true";
+    public String createUser(@ModelAttribute("userForm") User userForm) {
+        userService.createUser(userForm);
+        return "redirect:/admin/users";
     }
 
     @GetMapping("/edit/{id}")
-    public String editPage(@PathVariable Long id, Model model) {
-
-        User user = userService.findById(id);
-        model.addAttribute("user", user);
-        model.addAttribute("roles", roleRepository.findAll());
-        return "admin/users-edit";
+    public String editForm(@PathVariable Long id, Model model) {
+        User user = userService.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        model.addAttribute("userForm", user);
+        model.addAttribute("roles", Role.values());
+        return "admin/user_form";
     }
 
     @PostMapping("/edit/{id}")
-    public String edit(@PathVariable Long id,
-                       @ModelAttribute User userForm,
-                       @RequestParam Set<Long> roleIds) {
-
-        User user = userService.findById(id);
-
-        user.setUsername(userForm.getUsername());
-        user.setEmail(userForm.getEmail());
-        user.setEnabled(userForm.isEnabled());
-        user.setFirstName(userForm.getFirstName());
-        user.setLastName(userForm.getLastName());
-
-        user.setRoles(Set.copyOf(roleRepository.findAllById(roleIds)));
-
-        userService.save(user);
-
-        return "redirect:/admin/users?updated=true";
+    public String updateUser(@PathVariable Long id, @ModelAttribute("userForm") User userForm) {
+        userService.updateUser(id, userForm);
+        return "redirect:/admin/users";
     }
 
     @PostMapping("/delete/{id}")
-    public String delete(@PathVariable Long id) {
-        userService.delete(id);
-        return "redirect:/admin/users?deleted=true";
+    public String deleteUser(@PathVariable Long id) {
+        userService.deleteById(id);
+        return "redirect:/admin/users";
     }
 }

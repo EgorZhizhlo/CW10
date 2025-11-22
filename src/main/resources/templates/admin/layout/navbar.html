@@ -1,0 +1,41 @@
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark py-3 shadow-sm" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" sec:authorize="hasRole('ADMIN')">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/admin">Admin Panel MusiFest</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="adminNavbar">
+
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/">На главную страницу</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/users">Пользователи</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/news">Новости</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/festivals">Фестивали</a>
+                </li>
+
+                <li class="nav-item">
+                    <form action="/logout" method="post">
+                        <button class="nav-link btn btn-link">Выход</button>
+                    </form>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+</nav>

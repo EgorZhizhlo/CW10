@@ -1,13 +1,13 @@
 package com.music_festival_system.service.impl;
 
-import com.music_festival_system.model.entity.News;
+import com.music_festival_system.model.News;
 import com.music_festival_system.repository.NewsRepository;
 import com.music_festival_system.service.NewsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,26 +21,26 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public List<News> findPublished() {
-        return newsRepository.findByIsPublishedTrue();
+    public Optional<News> findById(Long id) {
+        return newsRepository.findById(id);
     }
 
     @Override
-    public News findById(Long id) {
-        return newsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("News not found id=" + id));
-    }
-
-    @Override
-    public News save(News news) {
-        if (news.isPublished() && news.getPublishedAt() == null) {
-            news.setPublishedAt(LocalDateTime.now());
-        }
+    public News create(News news) {
         return newsRepository.save(news);
     }
 
     @Override
-    public void delete(Long id) {
+    public News update(Long id, News news) {
+        News existing = newsRepository.findById(id).orElseThrow(() -> new RuntimeException("News not found"));
+        if (news.getTitle() != null) existing.setTitle(news.getTitle());
+        if (news.getDescription() != null) existing.setDescription(news.getDescription());
+        if (news.getPublicImageUrl() != null) existing.setPublicImageUrl(news.getPublicImageUrl());
+        return newsRepository.save(existing);
+    }
+
+    @Override
+    public void deleteById(Long id) {
         newsRepository.deleteById(id);
     }
 }

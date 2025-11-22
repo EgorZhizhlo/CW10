@@ -1,14 +1,10 @@
 package com.music_festival_system.repository;
 
-import com.music_festival_system.model.entity.Festival;
-import com.music_festival_system.model.enums.FestivalStatus;
+import com.music_festival_system.model.Festival;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
+@Repository
 public interface FestivalRepository extends JpaRepository<Festival, Long> {
-
-    List<Festival> findByStatus(FestivalStatus status);
-
-    List<Festival> findByManagers_Id(Long managerId);
+	java.util.List<Festival> findByManagerId(Long managerId);
 }

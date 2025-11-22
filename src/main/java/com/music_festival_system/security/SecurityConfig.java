@@ -18,61 +18,42 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final CustomUserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-
-                        // публичные страницы
                         .requestMatchers(
-                                "/", "/festivals", "/festivals/**",
-                                "/news", "/news/**",
-                                "/about", "/contact",
-                                "/auth/login", "/auth/register",
-                                "/css/**", "/js/**", "/images/**", "/webjars/**",
-                                "/favicon.ico"
-                        ).permitAll()
+                                "/", "/about", "/registration", "/news", "/festivals",
+                                "/news/**", "/festivals/**",
+                                "/css/**", "/js/**", "/images/**", "/static/**").permitAll()
 
-                        // USER
-                        .requestMatchers("/user/**")
-                        .hasAnyRole("USER", "MANAGER", "ADMIN")
+                        .requestMatchers("/login").permitAll()
 
-                        // MANAGER
-                        .requestMatchers("/manager/**")
-                        .hasAnyRole("MANAGER", "ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/manager/**").hasRole("MANAGER")
+                        .requestMatchers("/user/**").hasAnyRole("USER", "MANAGER", "ADMIN")
 
-                        // ADMIN
-                        .requestMatchers("/admin/**")
-                        .hasRole("ADMIN")
-
-                        // Остальное — только авторизованные
                         .anyRequest().authenticated()
                 )
 
-                // подключение userDetailsService
                 .userDetailsService(userDetailsService)
 
-                // Форма логина
                 .formLogin(login -> login
-                        .loginPage("/auth/login")              // страница логина
-                        .loginProcessingUrl("/auth/login")     // отправка формы
-                        .defaultSuccessUrl("/", false)          // куда после входа
-                        .failureUrl("/auth/login?error=true")   // ошибка
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?error=true")
                         .permitAll()
                 )
 
-                // Logout
                 .logout(logout -> logout
-                        .logoutUrl("/auth/logout")
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
-                        .permitAll()
                 );
 
         return http.build();
@@ -84,8 +65,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 }

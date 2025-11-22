@@ -1,12 +1,20 @@
 package com.music_festival_system.controller.admin;
 
-import com.music_festival_system.model.dto.FestivalDto;
-import com.music_festival_system.model.entity.Festival;
-import com.music_festival_system.service.*;
+import com.music_festival_system.model.Festival;
+import com.music_festival_system.model.Role;
+import com.music_festival_system.model.User;
+import com.music_festival_system.service.FestivalService;
+import com.music_festival_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/festivals")
@@ -14,103 +22,66 @@ import org.springframework.web.bind.annotation.*;
 public class AdminFestivalController {
 
     private final FestivalService festivalService;
-    private final LocationService locationService;
-    private final FestivalCategoryService categoryService;
     private final UserService userService;
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("festivals", festivalService.findAll());
-        return "admin/festivals-list";
+        List<Festival> list = festivalService.findAll();
+        model.addAttribute("festivalsList", list);
+        return "admin/festivals_list";
     }
 
     @GetMapping("/create")
-    public String createPage(Model model) {
-        model.addAttribute("festival", new FestivalDto());
-        model.addAttribute("locations", locationService.findAll());
-        model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("managers", userService.findAll());
-        return "admin/festivals-edit";
+    public String createForm(Model model) {
+        model.addAttribute("festivalForm", new Festival());
+        java.util.List<User> managers = userService.findAll().stream().filter(u -> u.getRole() == Role.MANAGER).toList();
+        model.addAttribute("managers", managers);
+        return "admin/festival_form";
     }
 
     @PostMapping("/create")
-    public String create(@ModelAttribute FestivalDto dto,
-                         @RequestParam(required = false) Long managerId) {
-
-        Festival festival = Festival.builder()
-                .name(dto.getName())
-                .description(dto.getDescription())
-                .startDate(dto.getStartDate())
-                .endDate(dto.getEndDate())
-                .maxParticipants(dto.getMaxParticipants())
-                .location(locationService.findById(dto.getLocationId()))
-                .category(categoryService.findById(dto.getCategoryId()))
-                .status(dto.getStatus())
-                .build();
-
-        if (managerId != null) {
-            festival.getManagers().add(userService.findById(managerId));
+    public String create(@ModelAttribute("festivalForm") Festival festivalForm,
+                         @RequestParam(required = false) String startDateTime,
+                         @RequestParam(required = false) String endDateTime) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        if (startDateTime != null && !startDateTime.isBlank()) {
+            try { festivalForm.setStartDateTime(LocalDateTime.parse(startDateTime, fmt)); } catch (Exception ignored) {}
         }
-
-        festivalService.save(festival);
-
-        return "redirect:/admin/festivals?created=true";
+        if (endDateTime != null && !endDateTime.isBlank()) {
+            try { festivalForm.setEndDateTime(LocalDateTime.parse(endDateTime, fmt)); } catch (Exception ignored) {}
+        }
+        festivalService.create(festivalForm);
+        return "redirect:/admin/festivals";
     }
 
     @GetMapping("/edit/{id}")
-    public String editPage(@PathVariable Long id, Model model) {
-
-        Festival f = festivalService.findById(id);
-
-        FestivalDto dto = FestivalDto.builder()
-                .id(f.getId())
-                .name(f.getName())
-                .description(f.getDescription())
-                .startDate(f.getStartDate())
-                .endDate(f.getEndDate())
-                .maxParticipants(f.getMaxParticipants())
-                .locationId(f.getLocation().getId())
-                .categoryId(f.getCategory().getId())
-                .status(f.getStatus())
-                .build();
-
-        model.addAttribute("festival", dto);
-        model.addAttribute("locations", locationService.findAll());
-        model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("managers", userService.findAll());
-        model.addAttribute("assignedManagers", f.getManagers());
-
-        return "admin/festivals-edit";
+    public String editForm(@PathVariable Long id, Model model) {
+        Festival f = festivalService.findById(id).orElseThrow(() -> new RuntimeException("Festival not found"));
+        model.addAttribute("festivalForm", f);
+        java.util.List<User> managers = userService.findAll().stream().filter(u -> u.getRole() == Role.MANAGER).toList();
+        model.addAttribute("managers", managers);
+        return "admin/festival_form";
     }
 
     @PostMapping("/edit/{id}")
-    public String edit(@PathVariable Long id,
-                       @ModelAttribute FestivalDto dto,
-                       @RequestParam(required = false) Long managerId) {
-
-        Festival f = festivalService.findById(id);
-
-        f.setName(dto.getName());
-        f.setDescription(dto.getDescription());
-        f.setStartDate(dto.getStartDate());
-        f.setEndDate(dto.getEndDate());
-        f.setMaxParticipants(dto.getMaxParticipants());
-        f.setLocation(locationService.findById(dto.getLocationId()));
-        f.setCategory(categoryService.findById(dto.getCategoryId()));
-        f.setStatus(dto.getStatus());
-
-        f.getManagers().clear();
-        if (managerId != null) {
-            f.getManagers().add(userService.findById(managerId));
+    public String update(@PathVariable Long id,
+                         @ModelAttribute("festivalForm") Festival festivalForm,
+                         @RequestParam(required = false) String startDateTime,
+                         @RequestParam(required = false) String endDateTime) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        if (startDateTime != null && !startDateTime.isBlank()) {
+            try { festivalForm.setStartDateTime(LocalDateTime.parse(startDateTime, fmt)); } catch (Exception ignored) {}
         }
-
-        festivalService.save(f);
-        return "redirect:/admin/festivals?updated=true";
+        if (endDateTime != null && !endDateTime.isBlank()) {
+            try { festivalForm.setEndDateTime(LocalDateTime.parse(endDateTime, fmt)); } catch (Exception ignored) {}
+        }
+        festivalService.update(id, festivalForm);
+        return "redirect:/admin/festivals";
     }
 
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
-        festivalService.delete(id);
-        return "redirect:/admin/festivals?deleted=true";
+        festivalService.deleteById(id);
+        return "redirect:/admin/festivals";
     }
 }

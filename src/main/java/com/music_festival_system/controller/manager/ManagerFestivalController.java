@@ -1,16 +1,22 @@
 package com.music_festival_system.controller.manager;
 
-import com.music_festival_system.model.dto.FestivalDto;
-import com.music_festival_system.model.entity.Festival;
-import com.music_festival_system.security.CustomUserDetails;
-import com.music_festival_system.service.FestivalCategoryService;
+import com.music_festival_system.model.Festival;
 import com.music_festival_system.service.FestivalService;
-import com.music_festival_system.service.LocationService;
+import com.music_festival_system.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/manager/festivals")
@@ -18,117 +24,94 @@ import org.springframework.web.bind.annotation.*;
 public class ManagerFestivalController {
 
     private final FestivalService festivalService;
-    private final LocationService locationService;
-    private final FestivalCategoryService categoryService;
+    private final UserService userService;
 
     @GetMapping
-    public String list(@AuthenticationPrincipal CustomUserDetails userDetails,
-                       Model model) {
-
-        Long managerId = userDetails.getUser().getId();
-        model.addAttribute("festivals", festivalService.findByManager(managerId));
-        return "manager/festivals";
-    }
-
-    @GetMapping("/create")
-    public String createPage(Model model) {
-        model.addAttribute("festival", new FestivalDto());
-        model.addAttribute("locations", locationService.findAll());
-        model.addAttribute("categories", categoryService.findAll());
-        return "manager/festival-edit";
-    }
-
-    @PostMapping("/create")
-    public String create(@ModelAttribute("festival") FestivalDto dto,
-                         @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        Festival festival = Festival.builder()
-                .name(dto.getName())
-                .description(dto.getDescription())
-                .startDate(dto.getStartDate())
-                .endDate(dto.getEndDate())
-                .maxParticipants(dto.getMaxParticipants())
-                .location(locationService.findById(dto.getLocationId()))
-                .category(categoryService.findById(dto.getCategoryId()))
-                .status(dto.getStatus())
-                .build();
-
-        // Automatically assign manager to the festival
-        festival.getManagers().add(userDetails.getUser());
-
-        festivalService.save(festival);
-
-        return "redirect:/manager/festivals?created=true";
+    public String myFestivals(Model model) {
+        java.util.Optional<com.music_festival_system.model.User> opt = userService.getCurrentUser();
+        if (opt.isEmpty()) return "redirect:/login";
+        com.music_festival_system.model.User u = opt.get();
+        List<Festival> list = festivalService.findByManagerId(u.getId());
+        model.addAttribute("festivalsList", list);
+        return "manager/festivals_list";
     }
 
     @GetMapping("/edit/{id}")
-    public String editPage(@PathVariable Long id,
-                           @AuthenticationPrincipal CustomUserDetails userDetails,
-                           Model model) {
-
-        Festival festival = festivalService.findById(id);
-
-        // Check access
-        if (!festival.getManagers().contains(userDetails.getUser())) {
-            return "redirect:/manager/festivals?forbidden=true";
+    public String editForm(@PathVariable Long id, Model model) {
+        java.util.Optional<com.music_festival_system.model.User> opt = userService.getCurrentUser();
+        if (opt.isEmpty()) return "redirect:/login";
+        com.music_festival_system.model.User u = opt.get();
+        java.util.Optional<Festival> optF = festivalService.findById(id);
+        if (optF.isEmpty()) return "redirect:/manager/festivals";
+        Festival f = optF.get();
+        if (f.getManager() == null || !f.getManager().getId().equals(u.getId())) {
+            return "redirect:/manager/festivals";
         }
-
-        FestivalDto dto = FestivalDto.builder()
-                .id(festival.getId())
-                .name(festival.getName())
-                .description(festival.getDescription())
-                .startDate(festival.getStartDate())
-                .endDate(festival.getEndDate())
-                .maxParticipants(festival.getMaxParticipants())
-                .locationId(festival.getLocation().getId())
-                .categoryId(festival.getCategory().getId())
-                .status(festival.getStatus())
-                .build();
-
-        model.addAttribute("festival", dto);
-        model.addAttribute("locations", locationService.findAll());
-        model.addAttribute("categories", categoryService.findAll());
-
-        return "manager/festival-edit";
+        model.addAttribute("festival", f);
+        return "manager/festival_form";
     }
 
     @PostMapping("/edit/{id}")
-    public String edit(@PathVariable Long id,
-                       @ModelAttribute("festival") FestivalDto dto,
-                       @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        Festival festival = festivalService.findById(id);
-
-        if (!festival.getManagers().contains(userDetails.getUser())) {
-            return "redirect:/manager/festivals?forbidden=true";
+    public String saveEdit(@PathVariable Long id,
+                           @ModelAttribute Festival festival,
+                           @RequestParam(required = false) String startDateTime,
+                           @RequestParam(required = false) String endDateTime) {
+        java.util.Optional<com.music_festival_system.model.User> opt = userService.getCurrentUser();
+        if (opt.isEmpty()) return "redirect:/login";
+        com.music_festival_system.model.User u = opt.get();
+        java.util.Optional<Festival> optF = festivalService.findById(id);
+        if (optF.isEmpty()) return "redirect:/manager/festivals";
+        Festival existing = optF.get();
+        if (existing.getManager() == null || !existing.getManager().getId().equals(u.getId())) {
+            return "redirect:/manager/festivals";
         }
-
-        festival.setName(dto.getName());
-        festival.setDescription(dto.getDescription());
-        festival.setStartDate(dto.getStartDate());
-        festival.setEndDate(dto.getEndDate());
-        festival.setMaxParticipants(dto.getMaxParticipants());
-        festival.setLocation(locationService.findById(dto.getLocationId()));
-        festival.setCategory(categoryService.findById(dto.getCategoryId()));
-        festival.setStatus(dto.getStatus());
-
-        festivalService.save(festival);
-
-        return "redirect:/manager/festivals?updated=true";
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        if (startDateTime != null && !startDateTime.isBlank()) {
+            try {
+                festival.setStartDateTime(LocalDateTime.parse(startDateTime, fmt));
+            } catch (Exception ignored) {
+            }
+        }
+        if (endDateTime != null && !endDateTime.isBlank()) {
+            try {
+                festival.setEndDateTime(LocalDateTime.parse(endDateTime, fmt));
+            } catch (Exception ignored) {
+            }
+        }
+        festival.setManager(u);
+        festivalService.update(id, festival);
+        return "redirect:/manager/festivals";
     }
 
-    @PostMapping("/delete/{id}")
-    public String delete(@PathVariable Long id,
-                         @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        Festival festival = festivalService.findById(id);
-
-        if (!festival.getManagers().contains(userDetails.getUser())) {
-            return "redirect:/manager/festivals?forbidden=true";
+    @GetMapping("/{id}/participants")
+    public String participants(@PathVariable Long id, Model model) {
+        java.util.Optional<com.music_festival_system.model.User> opt = userService.getCurrentUser();
+        if (opt.isEmpty()) return "redirect:/login";
+        com.music_festival_system.model.User u = opt.get();
+        java.util.Optional<Festival> optF = festivalService.findById(id);
+        if (optF.isEmpty()) return "redirect:/manager/festivals";
+        Festival f = optF.get();
+        if (f.getManager() == null || !f.getManager().getId().equals(u.getId())) {
+            return "redirect:/manager/festivals";
         }
-
-        festivalService.delete(id);
-
-        return "redirect:/manager/festivals?deleted=true";
+        model.addAttribute("festival", f);
+        model.addAttribute("participants", f.getParticipants());
+        return "manager/participants_list";
     }
+
+    @PostMapping("/{id}/participants/{userId}/remove")
+    public String removeParticipant(@PathVariable Long id, @PathVariable Long userId) {
+        java.util.Optional<com.music_festival_system.model.User> opt = userService.getCurrentUser();
+        if (opt.isEmpty()) return "redirect:/login";
+        com.music_festival_system.model.User u = opt.get();
+        java.util.Optional<Festival> optF = festivalService.findById(id);
+        if (optF.isEmpty()) return "redirect:/manager/festivals";
+        Festival f = optF.get();
+        if (f.getManager() == null || !f.getManager().getId().equals(u.getId())) {
+            return "redirect:/manager/festivals";
+        }
+        festivalService.removeParticipant(id, userId);
+        return "redirect:/manager/festivals/" + id + "/participants";
+    }
+
 }

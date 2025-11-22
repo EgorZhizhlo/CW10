@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${festival.title} + ' — MusiFest'">Фестиваль</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/site/css/navbar.css">
+    <link rel="stylesheet" href="/static/site/css/footer.css">
+    <link rel="stylesheet" href="/static/site/css/news.css">
+</head>
+<body>
+
+<div th:replace="site/layout/navbar :: navbar"></div>
+
+<div class="content-wrapper">
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 th:text="${festival.title}">Название фестиваля</h1>
+                    <p class="text-muted mb-3">Менеджер: <span th:text="${festival.manager != null ? (festival.manager.fio != null && festival.manager.fio != '' ? festival.manager.fio : festival.manager.username) : '-'}">-</span></p>
+                    <img th:if="${festival.publicImageUrl} != null" th:src="${festival.publicImageUrl}" class="img-fluid rounded mb-4" style="max-height:420px; object-fit:cover; width:100%;" alt="">
+                    <p class="lead" th:text="${festival.description}">Описание фестиваля...</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">Информация</h5>
+                            <p class="mb-1">Старт: <strong th:text="${#temporals.format(festival.startDateTime, 'dd.MM.yyyy HH:mm')}">01.01.2025</strong></p>
+                            <p class="mb-3">Финиш: <strong th:text="${#temporals.format(festival.endDateTime, 'dd.MM.yyyy HH:mm')}">02.01.2025</strong></p>
+
+                            <div th:if="${isRegistered}">
+                                <div class="alert alert-success">Вы записаны на этот фестиваль</div>
+                                <form th:action="@{'/festivals/' + ${festival.id} + '/cancel'}" method="post">
+                                    <button class="btn btn-danger w-100">Отменить запись</button>
+                                </form>
+                            </div>
+                            <div th:if="${!isRegistered}">
+                                <a th:href="@{'/festivals/' + ${festival.id} + '/signup'}" class="btn btn-primary w-100">Записаться</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div th:replace="site/layout/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — MusiFest</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="/static/site/css/navbar.css">
+    <link rel="stylesheet" href="/static/site/css/footer.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div th:replace="site/layout/navbar :: navbar"></div>
+
+<div class="content-wrapper">
+
+<!-- HERO SECTION -->
+<section class="py-5 bg-light border-bottom">
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="fw-bold display-5">
+                    MusiFest — фестивали, музыка и эмоции
+                </h1>
+                <p class="lead mt-3">
+                    Откройте для себя лучшие музыкальные фестивали: от инди-сцен до мегашоу.
+                    Афиши, расписания, билеты и личные заметки — всё в одном месте.
+                </p>
+
+                <a href="/services" class="btn btn-primary btn-lg mt-3">
+                    Посмотреть фестивали
+                </a>
+            </div>
+
+            <div class="col-lg-6 text-center">
+                <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200"
+                     alt="Leasing"
+                     class="img-fluid rounded shadow">
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- ADVANTAGES SECTION -->
+<section class="py-5">
+    <div class="container">
+
+        <h2 class="text-center fw-bold mb-5">Почему выбирают MusiFest</h2>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <h5 class="fw-bold">Отбор артистов</h5>
+                    <p class="mt-2 text-muted">
+                        Мы тщательно подбираем программу: хедлайнеры, локальные звёзды и новые таланты.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <h5 class="fw-bold">Комфорт для зрителя</h5>
+                    <p class="mt-2 text-muted">
+                        Полезная инфраструктура: зоны отдыха, питание, безопасность и удобный доступ.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <h5 class="fw-bold">Интерактивный опыт</h5>
+                    <p class="mt-2 text-muted">
+                        Интерактивные карты площадок, расписания и персональные рекомендации на основе предпочтений.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-4">Отзывы посетителей</h2>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <p class="mb-2">«Лучший ресурс для поиска концертов — удобно и красиво!»</p>
+                    <p class="small text-muted">— Мария, Москва</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <p class="mb-2">«Самый удобный и красивый сайт!»</p>
+                    <p class="small text-muted">— Антон, Казань</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white shadow-sm rounded h-100">
+                    <p class="mb-2">«Сервис помог не пропустить любимую группу на фестивале»</p>
+                    <p class="small text-muted">— Алексей, Санкт-Петербург</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<!-- FOOTER -->
+<div th:replace="site/layout/footer :: footer"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Пользователь — Admin — MusiFest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/navbar.css">
+    <link rel="stylesheet" href="/static/admin/css/footer.css">
+</head>
+<body>
+
+<div th:replace="admin/layout/navbar :: navbar"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="mb-3" th:text="${userForm.id} != null ? 'Редактировать пользователя' : 'Создать пользователя'"></h3>
+
+                        <form th:action="${userForm.id} != null ? @{/admin/users/edit/{id}(id=${userForm.id})} : @{/admin/users/create}" th:object="${userForm}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">ФИО</label>
+                                <input type="text" th:field="*{fio}" class="form-control" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Логин</label>
+                                <input type="text" th:field="*{username}" class="form-control" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Пароль</label>
+                                <input type="password" th:field="*{password}" class="form-control" th:placeholder="${userForm.id} != null ? 'Оставьте пустым чтобы не менять' : ''" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Роль</label>
+                                <select th:field="*{role}" class="form-select">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                                </select>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" type="submit">Сохранить</button>
+                                <a class="btn btn-outline-secondary" href="/admin/users">Отмена</a>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="admin/layout/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

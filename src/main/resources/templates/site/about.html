@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Об авторе — MusiFest</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/site/css/navbar.css">
+    <link rel="stylesheet" href="/static/site/css/footer.css">
+</head>
+
+<body>
+
+<div th:replace="site/layout/navbar :: navbar"></div>
+
+<div class="content-wrapper">
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h1 class="fw-bold mb-3">Об авторе</h1>
+                        <p class="text-muted">Проект: MusiFest — информационно-справочная система музыкальных фестивалей.</p>
+
+                        <div class="mt-4">
+                            <h4>ДЦПУП23-1</h4>
+                            <p class="mb-1"><strong>Алексеев Никита Андреевич</strong></p>
+                            <p>Разработчик и автор данного проекта. Интересы: веб-разработка, музыкальные мероприятия и UX-дизайн. 
+                                Здесь вы найдёте удобный интерфейс для поиска фестивалей, управления личными записями и работы организаторов.</p>
+
+                            <p class="mt-3">Контакты и дополнительные сведения можно добавить здесь по желанию.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<div th:replace="site/layout/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
